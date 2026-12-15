@@ -1,0 +1,64 @@
+{
+  "name": "geserin-pos-desktop",
+  "version": "1.0.0",
+  "description": "Aplikasi Desktop Mesin Kasir GESERIN POS untuk Linux dan Windows",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron43 . || electron .",
+    "start:linux": "electron43 .",
+    "build:linux": "node node_modules/electron-builder/cli.js --linux tar.gz",
+    "build:win": "node node_modules/electron-builder/cli.js --win portable",
+    "build:all": "node node_modules/electron-builder/cli.js -wl"
+  },
+  "keywords": [
+    "pos",
+    "point-of-sale",
+    "cashier",
+    "geserin",
+    "desktop"
+  ],
+  "author": "abilek",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "id.my.abilex.geserin.kasir",
+    "productName": "GESERIN POS Kasir",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "offline-fallback/**/*",
+      "assets/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Office",
+      "desktop": {
+        "Name": "GESERIN POS Kasir",
+        "Comment": "Aplikasi Desktop Mesin Kasir GESERIN",
+        "Terminal": "false"
+      }
+    },
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "legalTrademarks": "GESERIN POS"
+    },
+    "nsis": {
+      "oneClick": true,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

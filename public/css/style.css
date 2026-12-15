@@ -1,0 +1,174 @@
+/* GESERIN POS Custom Styling */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg-primary: #ffffff;
+  --text-primary: #000000;
+  --border-color: #d1d5db;
+  --card-bg: #ffffff;
+  --accent-green: #8ce067;
+}
+
+body.dark-mode {
+  --bg-primary: #121212;
+  --text-primary: #f3f4f6;
+  --border-color: #374151;
+  --card-bg: #1f2937;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-serif-pos {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-mono-receipt {
+  font-family: 'Space Mono', 'Courier New', monospace;
+}
+
+/* Custom toggle switch matching Page 9 */
+.toggle-switch-track {
+  position: relative;
+  width: 58px;
+  height: 28px;
+  background-color: #000000;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+body.dark-mode .toggle-switch-track {
+  background-color: #374151;
+  border: 1px solid #4b5563;
+}
+
+.toggle-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  background-color: var(--accent-green);
+  border-radius: 9999px;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.toggle-switch-track.active .toggle-switch-knob {
+  transform: translateX(30px);
+}
+
+/* Outlined toggle switch (alternative variant on Page 9) */
+.toggle-switch-track.outline-track {
+  background-color: #ffffff;
+  border: 2px solid #000000;
+}
+
+body.dark-mode .toggle-switch-track.outline-track {
+  background-color: #1f2937;
+  border-color: #e5e7eb;
+}
+
+/* Custom thermal receipt styles */
+.receipt-paper {
+  background-color: #ffffff;
+  color: #000000;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+/* Print receipt rules */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receipt-modal,
+  #receipt-modal * {
+    visibility: visible;
+  }
+  #receipt-modal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+  }
+  .receipt-paper {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Smooth chart curve */
+.chart-line-income {
+  stroke: #e61c1c;
+  stroke-width: 4px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-line-cost {
+  stroke: #0078d7;
+  stroke-width: 2.5px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+body.dark-mode ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+/* Sidebar transition & responsive toggle */
+#app-sidebar {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (max-width: 767px) {
+  #app-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100vh;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    transform: translateX(-100%);
+  }
+  #app-sidebar.sidebar-open {
+    transform: translateX(0) !important;
+  }
+}
+
+@media (min-width: 768px) {
+  #app-sidebar.sidebar-collapsed {
+    margin-left: -18rem; /* matches w-72 */
+  }
+}

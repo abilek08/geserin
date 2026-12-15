@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pesan Menu Makanan — GESERIN Food</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            posAccent: '#8ce067',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Header Pelanggan -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-gray-200 shadow-sm select-none">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/pesan" class="font-serif-pos text-2xl md:text-3xl font-extrabold tracking-tight">GESERIN</a>
+        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-black text-white">FOOD ORDER</span>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <button id="btn-request-notif" onclick="enableNotifications()" class="px-2.5 py-1 rounded-full border border-gray-300 hover:border-black font-semibold text-gray-700 transition-colors">
+          <span id="notif-btn-label">Aktifkan Notifikasi</span>
+        </button>
+        <div class="hidden sm:flex items-center px-3 py-1.5 rounded-lg bg-gray-100 border border-gray-200 font-semibold text-gray-700 select-none">
+          <span>Restoran Mie Pedas</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    
+    <!-- ========================================================= -->
+    <!-- VIEW 1: KATALOG MENU & KERANJANG PEMBELI                 -->
+    <!-- ========================================================= -->
+    <div id="customer-menu-view" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      
+      <!-- Kolom Menu Makanan (2 Kolom di Desktop) -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Search Bar Pill Shape Sesuai Halaman 2 PDF -->
+        <div class="relative w-full">
+          <input 
+            type="text" 
+            id="customer-search" 
+            placeholder="Cari menu makanan, dimsum, minuman..." 
+            class="w-full py-3 px-6 rounded-full border-2 border-black font-serif-pos text-base outline-none bg-white placeholder-gray-400 shadow-sm"
+          >
+        </div>
+
+        <!-- Filter Kategori -->
+        <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-2">
+          <button onclick="setCategory(null)" class="cat-pill active px-4 py-1.5 rounded-full border border-black bg-black text-white text-xs font-bold whitespace-nowrap">Semua Menu</button>
+          <button onclick="setCategory('Makanan')" class="cat-pill px-4 py-1.5 rounded-full border border-gray-300 bg-white hover:bg-gray-100 text-xs font-semibold whitespace-nowrap">Mie Pedas</button>
+          <button onclick="setCategory('Snack')" class="cat-pill px-4 py-1.5 rounded-full border border-gray-300 bg-white hover:bg-gray-100 text-xs font-semibold whitespace-nowrap">Dimsum & Cemilan</button>
+          <button onclick="setCategory('Minuman')" class="cat-pill px-4 py-1.5 rounded-full border border-gray-300 bg-white hover:bg-gray-100 text-xs font-semibold whitespace-nowrap">Minuman Segar</button>
+        </div>
+
+        <!-- Grid Produk -->
+        <div id="customer-product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <!-- Kartu Produk Di-render Dinamis -->
+          <div class="col-span-full py-12 text-center text-gray-400 font-serif-pos">Memuat menu makanan...</div>
+        </div>
+      </div>
+
+      <!-- Kolom Keranjang Belanja Pelanggan -->
+      <aside class="bg-white border-2 border-black rounded-2xl p-6 shadow-md sticky top-20">
+        <div class="border-b border-gray-200 pb-3 mb-4 text-center">
+          <h2 class="font-serif-pos text-2xl font-extrabold">GESERIN</h2>
+          <div class="text-xs text-gray-500">Rincian Pesanan Meja Anda</div>
+        </div>
+
+        <!-- Form Nama & Meja -->
+        <div class="space-y-3 mb-4">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Pemesan:</label>
+            <input type="text" id="order-customer-name" placeholder="Nama Anda (contoh: Qina)" value="qina (pelanggan)" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-black">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Nomor Meja (Opsional):</label>
+            <input type="text" id="order-table-number" placeholder="Contoh: Meja 05" value="05" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:border-black">
+          </div>
+        </div>
+
+        <!-- Daftar Item Belanja -->
+        <div class="border-t border-b border-gray-100 py-3 mb-4">
+          <div class="flex justify-between items-center text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
+            <span>Item Belanja</span>
+            <span id="order-total-qty">0 Qty</span>
+          </div>
+          <div id="order-items-container" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-sm font-serif-pos">
+            <div class="text-center py-6 text-gray-400 text-xs">Keranjang masih kosong.<br>Pilih menu di sebelah kiri.</div>
+          </div>
+        </div>
+
+        <!-- Input Kode Voucher Promo Sesuai Halaman 2 PDF -->
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-gray-700 mb-1">Kode Voucher Promo:</label>
+          <div class="flex gap-2">
+            <input type="text" id="order-voucher-code" placeholder="kimpul_suka" class="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-xs uppercase outline-none focus:border-black">
+            <button type="button" onclick="applyCustomerVoucher()" class="px-3 py-1.5 bg-black text-white text-xs font-bold rounded-lg hover:opacity-90">Pakai</button>
+          </div>
+          <div id="customer-voucher-status" class="text-xs font-serif-pos mt-1"></div>
+        </div>
+
+        <!-- Ringkasan Harga -->
+        <div class="space-y-1.5 text-xs font-serif-pos border-t border-gray-200 pt-3 mb-4">
+          <div class="flex justify-between text-gray-600">
+            <span>Subtotal:</span>
+            <span id="order-subtotal" class="font-bold text-black">Rp 0</span>
+          </div>
+          <div id="order-discount-row" class="hidden justify-between text-green-600 font-bold">
+            <span>Diskon Voucher:</span>
+            <span id="order-discount">- Rp 0</span>
+          </div>
+          <div class="flex justify-between text-base font-bold text-black border-t border-gray-200 pt-2 mt-1">
+            <span>Total Bayar:</span>
+            <span id="order-final-total">Rp 0</span>
+          </div>
+        </div>
+
+        <!-- Metode Pembayaran: CASH di Kasir -->
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 text-xs mb-4">
+          <div class="font-bold text-gray-800 mb-1">Metode Pembayaran:</div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 bg-black text-white font-bold rounded">CASH (di Kasir)</span>
+            <span class="px-2.5 py-1 bg-gray-200 text-gray-500 font-semibold rounded">QRIS (Menyusul)</span>
+          </div>
+        </div>
+
+        <!-- Tombol Kirim Pesanan -->
+        <button type="button" onclick="submitFoodOrder()" class="w-full py-3 bg-black text-white font-bold text-xs uppercase tracking-wider rounded-xl hover:opacity-90 active:scale-[0.99] transition-all shadow-md">
+          Pesan & Dapatkan Nomor Antrean
+        </button>
+      </aside>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: HALAMAN STATUS PESANAN (DEDICATED STATUS PAGE)    -->
+    <!-- ========================================================= -->
+    <div id="customer-order-status-view" class="hidden max-w-2xl mx-auto py-4">
+      
+      <!-- Stepper Tahapan Pesanan -->
+      <div class="bg-white border-2 border-black rounded-2xl p-6 shadow-md mb-6">
+        <div class="flex items-center justify-between relative mb-8 px-2">
+          <!-- Garis Penghubung Stepper -->
+          <div class="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-gray-200 z-0"></div>
+          <div id="step-progress-bar" class="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-black z-0 transition-all duration-500" style="width: 25%;"></div>
+
+          <!-- Step 1: Pesan -->
+          <div class="flex flex-col items-center relative z-10">
+            <div id="step-circle-1" class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow">1</div>
+            <span class="text-[11px] font-bold mt-2 text-black">Pesan</span>
+          </div>
+
+          <!-- Step 2: Bayar Kasir -->
+          <div class="flex flex-col items-center relative z-10">
+            <div id="step-circle-2" class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow">2</div>
+            <span id="step-label-2" class="text-[11px] font-bold mt-2 text-amber-700">Bayar Cash</span>
+          </div>
+
+          <!-- Step 3: Dimasak -->
+          <div class="flex flex-col items-center relative z-10">
+            <div id="step-circle-3" class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm shadow">3</div>
+            <span id="step-label-3" class="text-[11px] font-semibold mt-2 text-gray-400">Dimasak</span>
+          </div>
+
+          <!-- Step 4: Siap -->
+          <div class="flex flex-col items-center relative z-10">
+            <div id="step-circle-4" class="w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm shadow">4</div>
+            <span id="step-label-4" class="text-[11px] font-semibold mt-2 text-gray-400">Siap</span>
+          </div>
+        </div>
+
+        <!-- Banner Status Utama Dinamis -->
+        <div id="status-card-banner" class="text-center p-6 rounded-xl border-2 border-amber-400 bg-amber-50">
+          <div id="status-card-icon" class="text-xs uppercase tracking-widest font-black text-amber-800 mb-2">STATUS PESANAN</div>
+          <h2 id="status-card-title" class="font-serif-pos text-2xl md:text-3xl font-extrabold text-amber-900 mb-1">
+            Menunggu Pembayaran di Meja Kasir
+          </h2>
+          <p id="status-card-desc" class="text-xs md:text-sm text-amber-800 leading-relaxed max-w-lg mx-auto">
+            Silakan hampiri meja kasir dan sebutkan <strong>Nomor Antrean Anda</strong> di bawah ini untuk melakukan pembayaran tunai (Cash).
+          </p>
+        </div>
+      </div>
+
+      <!-- Kartu Besar Nomor Antrean (Sesuai Referensi Halaman 5 PDF) -->
+      <div class="bg-black text-white rounded-2xl p-6 sm:p-8 shadow-xl text-center mb-6">
+        <div class="text-xs font-mono tracking-widest text-gray-400 uppercase">NOMOR ANTREAN PESANAN ANDA</div>
+        <div id="track-queue-number" class="font-serif-pos text-4xl sm:text-5xl font-black my-2 tracking-tight text-white">
+          No 0-1 (antrean/urutan)
+        </div>
+        <div class="inline-flex items-center gap-2 bg-zinc-800 px-3 py-1 rounded-full text-xs font-mono text-zinc-300">
+          <span>Kode:</span>
+          <span id="track-order-code">TRX-20261019-XXXX</span>
+        </div>
+      </div>
+
+      <!-- Ringkasan Info Pesanan & Tagihan -->
+      <div class="bg-white border-2 border-black rounded-2xl p-6 shadow-md mb-6 space-y-4">
+        <h3 class="font-bold text-sm uppercase tracking-wider text-gray-500 border-b pb-2">Rincian Informasi Pesanan</h3>
+        
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <span class="text-gray-500 block">Nama Pemesan:</span>
+            <strong id="track-customer-name" class="text-sm font-bold">Qina</strong>
+          </div>
+          <div>
+            <span class="text-gray-500 block">Nomor Meja:</span>
+            <strong id="track-table-number" class="text-sm font-bold">Meja 05</strong>
+          </div>
+          <div>
+            <span class="text-gray-500 block">Waktu Pesan:</span>
+            <span id="track-order-time" class="font-mono">12:30:00</span>
+          </div>
+          <div>
+            <span class="text-gray-500 block">Metode Pembayaran:</span>
+            <span class="font-bold">CASH (di Kasir)</span>
+          </div>
+        </div>
+
+        <!-- Daftar Menu yang Dipesan -->
+        <div class="border-t border-gray-100 pt-3">
+          <div class="text-xs font-bold text-gray-700 mb-2">Menu yang Dipesan:</div>
+          <div id="track-items-container" class="space-y-1.5 text-xs">
+            <!-- Rincian Item Diisi Dinamis -->
+          </div>
+        </div>
+
+        <!-- Total Tagihan -->
+        <div class="flex justify-between items-center border-t border-black pt-3 text-base">
+          <span class="font-bold">Total Tagihan Cash:</span>
+          <strong id="track-total-bill" class="font-serif-pos text-xl font-extrabold text-black">Rp 0</strong>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Tambahan -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="returnToMenuView()" class="flex-1 py-3 bg-white hover:bg-gray-100 border-2 border-black rounded-xl font-bold text-xs uppercase tracking-wider transition-colors text-center shadow-sm">
+          + Pesan Menu Makanan Tambahan
+        </button>
+        <button type="button" onclick="testNotificationChime()" class="px-4 py-3 border border-gray-300 rounded-xl font-semibold text-xs text-gray-600 hover:text-black transition-colors flex items-center justify-center">
+          <span>Tes Bunyi Bell</span>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script>
+    const customerState = {
+      products: [],
+      cart: new Map(), // productId -> quantity
+      activeCategory: null,
+      appliedVoucher: null,
+      currentOrderId: null,
+      pollTimer: null,
+      lastKnownStatus: null,
+    };
+
+    // ==========================================
+    // NOTIFIKASI BROWSER & CHIME SOUND SYNTHESIZER
+    // ==========================================
+
+    function enableNotifications() {
+      if (!("Notification" in window)) {
+        showToast("Browser ini tidak mendukung Web Notification", true);
+        return;
+      }
+
+      Notification.requestPermission().then((permission) => {
+        const label = document.getElementById("notif-btn-label");
+        if (permission === "granted") {
+          if (label) label.textContent = "Notifikasi Aktif ✓";
+          showToast("Notifikasi browser berhasil diaktifkan! 🔔");
+          playReadyChime();
+        } else {
+          if (label) label.textContent = "Notifikasi Ditolak";
+          showToast("Izin notifikasi ditolak di browser", true);
+        }
+      });
+    }
+
+    /**
+     * Membunyikan Chime / Lonceng Harmonis Menggunakan Web Audio API
+     * Murni tanpa perlu mengunduh file MP3 eksternal!
+     */
+    function playReadyChime() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+        const now = ctx.currentTime;
+
+        // Nada 1: D5 (587.33 Hz) - Lonceng pertama
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(587.33, now);
+        gain1.gain.setValueAtTime(0.25, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.8);
+
+        // Nada 2: A5 (880 Hz) - Lonceng kedua (0.2 detik kemudian)
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(880, now + 0.2);
+        gain2.gain.setValueAtTime(0.3, now + 0.2);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.2);
+        osc2.stop(now + 1.2);
+      } catch (err) {
+        console.log("AudioContext chime error:", err);
+      }
+    }
+
+    function triggerBrowserNotification(title, body) {
+      playReadyChime();
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200]);
+      }
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body: body,
+            icon: "/favicon.ico",
+          });
+        } catch {
+          // Fallback
+        }
+      }
+    }
+
+    function testNotificationChime() {
+      playReadyChime();
+      showToast("🔔 Ding-dong! Suara lonceng pesanan siap berhasil diuji coba.");
+    }
+
+    let lastCustomerToastMsg = "";
+    let lastCustomerToastTime = 0;
+
+    function showToast(msg, isError = false) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const now = Date.now();
+      if (msg === lastCustomerToastMsg && now - lastCustomerToastTime < 2000) {
+        return; // Cegah duplikasi notifikasi berturut-turut
+      }
+      lastCustomerToastMsg = msg;
+      lastCustomerToastTime = now;
+
+      // Batasi maksimal 2 notifikasi agar tidak menumpuk di layar
+      while (container.children.length >= 2) {
+        container.firstElementChild.remove();
+      }
+
+      const toast = document.createElement("div");
+      toast.className = `p-3 px-4 rounded-xl text-xs font-semibold shadow-lg text-white pointer-events-auto transition-all ${isError ? 'bg-red-800' : 'bg-black'}`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 3000);
+    }
+
+    // ==========================================
+    // KATALOG & KERANJANG PEMBELI
+    // ==========================================
+
+    async function loadCustomerProducts() {
+      const search = document.getElementById("customer-search")?.value.trim() || "";
+      try {
+        const prods = await api.getProducts({ search });
+        customerState.products = prods;
+        renderCustomerProducts();
+      } catch (err) {
+        showToast("Gagal memuat produk: " + err.message, true);
+      }
+    }
+
+    function setCategory(cat) {
+      customerState.activeCategory = cat;
+      const pills = document.querySelectorAll(".cat-pill");
+      pills.forEach(p => {
+        p.classList.remove("bg-black", "text-white", "border-black");
+        p.classList.add("bg-white", "text-gray-800", "border-gray-300");
+      });
+      event.target.classList.add("bg-black", "text-white", "border-black");
+      renderCustomerProducts();
+    }
+
+    function renderCustomerProducts() {
+      const grid = document.getElementById("customer-product-grid");
+      if (!grid) return;
+      let list = customerState.products;
+
+      if (customerState.activeCategory) {
+        list = list.filter(p => p.category_name === customerState.activeCategory);
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-8 text-center text-gray-400 font-serif-pos">Tidak ada menu yang sesuai.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const qty = customerState.cart.get(p.id) || 0;
+        const categoryLabel = (p.category_name || "Menu").toUpperCase();
+
+        return `
+          <div class="border-2 border-gray-200 hover:border-black rounded-2xl p-5 bg-white flex flex-col justify-between items-center text-center shadow-sm transition-all">
+            <span class="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold tracking-wider uppercase bg-gray-100 text-gray-700 mb-2">
+              ${categoryLabel}
+            </span>
+            <div class="font-serif-pos font-bold text-base line-clamp-1">${p.name}</div>
+            <div class="text-xs text-gray-500 mb-2">Stok: ${p.stock} ${p.unit}</div>
+            <div class="font-serif-pos font-extrabold text-sm mb-3">Rp ${p.price.toLocaleString("id-ID")}</div>
+            
+            <div class="flex items-center justify-between border-2 border-black rounded-full px-3 py-1 w-28 text-sm font-bold font-serif-pos">
+              <button onclick="changeCustomerQty(${p.id}, -1)" class="px-1 hover:opacity-75">-</button>
+              <span>${qty}</span>
+              <button onclick="changeCustomerQty(${p.id}, 1)" class="px-1 hover:opacity-75">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function changeCustomerQty(id, delta) {
+      const prod = customerState.products.find(p => p.id === id);
+      if (!prod) return;
+
+      const current = customerState.cart.get(id) || 0;
+      const next = current + delta;
+
+      if (next > prod.stock) {
+        showToast(`Stok '${prod.name}' tersisa ${prod.stock}`, true);
+        return;
+      }
+
+      if (next <= 0) {
+        customerState.cart.delete(id);
+      } else {
+        customerState.cart.set(id, next);
+      }
+
+      renderCustomerProducts();
+      renderCustomerCart();
+    }
+
+    function calculateCustomerTotals() {
+      let subtotal = 0;
+      let totalQty = 0;
+
+      for (const [id, qty] of customerState.cart.entries()) {
+        const prod = customerState.products.find(p => p.id === id);
+        if (prod) {
+          subtotal += prod.price * qty;
+          totalQty += qty;
+        }
+      }
+
+      let discountAmount = 0;
+      if (customerState.appliedVoucher) {
+        if (customerState.appliedVoucher.discountType === "PERCENT") {
+          discountAmount = Math.round((subtotal * customerState.appliedVoucher.discountValue) / 100);
+        } else {
+          discountAmount = customerState.appliedVoucher.discountValue;
+        }
+        if (discountAmount > subtotal) discountAmount = subtotal;
+      }
+
+      const finalTotal = Math.max(0, subtotal - discountAmount);
+      return { subtotal, discountAmount, finalTotal, totalQty };
+    }
+
+    function renderCustomerCart() {
+      const container = document.getElementById("order-items-container");
+      const totalQtyEl = document.getElementById("order-total-qty");
+      const subtotalEl = document.getElementById("order-subtotal");
+      const discountRow = document.getElementById("order-discount-row");
+      const discountEl = document.getElementById("order-discount");
+      const finalTotalEl = document.getElementById("order-final-total");
+
+      const { subtotal, discountAmount, finalTotal, totalQty } = calculateCustomerTotals();
+
+      if (totalQtyEl) totalQtyEl.textContent = `${totalQty} Qty`;
+      if (subtotalEl) subtotalEl.textContent = `Rp ${subtotal.toLocaleString("id-ID")}`;
+      if (finalTotalEl) finalTotalEl.textContent = `Rp ${finalTotal.toLocaleString("id-ID")}`;
+
+      if (discountRow && discountEl) {
+        if (discountAmount > 0) {
+          discountRow.classList.remove("hidden");
+          discountRow.classList.add("flex");
+          discountEl.textContent = `- Rp ${discountAmount.toLocaleString("id-ID")}`;
+        } else {
+          discountRow.classList.add("hidden");
+          discountRow.classList.remove("flex");
+        }
+      }
+
+      if (!container) return;
+
+      if (customerState.cart.size === 0) {
+        container.innerHTML = '<div class="text-center py-6 text-gray-400 text-xs">Keranjang masih kosong.<br>Pilih menu di sebelah kiri.</div>';
+        return;
+      }
+
+      let html = "";
+      let idx = 1;
+      for (const [id, qty] of customerState.cart.entries()) {
+        const prod = customerState.products.find(p => p.id === id);
+        if (prod) {
+          html += `
+            <div class="flex justify-between items-center border-b border-gray-100 pb-1.5">
+              <div>
+                <div class="font-bold">${idx}. ${prod.name}</div>
+                <div class="text-[11px] text-gray-500">${qty}x @ Rp ${prod.price.toLocaleString("id-ID")}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold">Rp ${(prod.price * qty).toLocaleString("id-ID")}</span>
+                <button onclick="changeCustomerQty(${prod.id}, -999)" class="text-red-500 hover:text-red-700 text-xs">&times;</button>
+              </div>
+            </div>
+          `;
+          idx++;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    async function applyCustomerVoucher() {
+      const code = document.getElementById("order-voucher-code").value.trim();
+      const statusEl = document.getElementById("customer-voucher-status");
+      const { subtotal } = calculateCustomerTotals();
+
+      if (!code) {
+        customerState.appliedVoucher = null;
+        if (statusEl) statusEl.textContent = "";
+        renderCustomerCart();
+        return;
+      }
+
+      if (subtotal === 0) {
+        showToast("Pilih menu makanan terlebih dahulu!", true);
+        return;
+      }
+
+      try {
+        const res = await api.validateVoucher({ code, subtotal });
+        customerState.appliedVoucher = res;
+        statusEl.className = "text-xs font-serif-pos text-green-600 mt-1";
+        statusEl.textContent = `Voucher ${res.code} Aktif: Hemat Rp ${res.discountAmount.toLocaleString("id-ID")}`;
+        showToast(`Voucher '${res.code}' berhasil dipasang!`);
+        renderCustomerCart();
+      } catch (err) {
+        customerState.appliedVoucher = null;
+        statusEl.className = "text-xs font-serif-pos text-red-600 mt-1";
+        statusEl.textContent = err.message;
+        renderCustomerCart();
+      }
+    }
+
+    // ==========================================
+    // CHECKOUT & DEDICATED ORDER STATUS PAGE
+    // ==========================================
+
+    let isSubmittingCustomerOrder = false;
+    let lastCustomerOrderSubmitTime = 0;
+
+    async function submitFoodOrder() {
+      if (customerState.cart.size === 0) {
+        showToast("Keranjang belanja masih kosong!", true);
+        return;
+      }
+
+      const now = Date.now();
+      if (isSubmittingCustomerOrder || now - lastCustomerOrderSubmitTime < 3000) {
+        return; // Cegah double click atau spam pemesanan
+      }
+      isSubmittingCustomerOrder = true;
+      lastCustomerOrderSubmitTime = now;
+
+      // Minta izin notifikasi secara sopan saat pertama kali pesan
+      if ("Notification" in window && Notification.permission === "default") {
+        Notification.requestPermission();
+      }
+
+      const name = document.getElementById("order-customer-name")?.value.trim() || "qina (pelanggan)";
+      const table = document.getElementById("order-table-number")?.value.trim() || "-";
+
+      const items = [];
+      for (const [productId, quantity] of customerState.cart.entries()) {
+        items.push({ productId, quantity });
+      }
+
+      try {
+        const orderResult = await api.createCustomerOrder({
+          customerName: name,
+          tableNumber: table,
+          voucherCode: customerState.appliedVoucher ? customerState.appliedVoucher.code : null,
+          items,
+        });
+
+        // Reset keranjang belanja
+        customerState.cart.clear();
+        customerState.appliedVoucher = null;
+        const vInput = document.getElementById("order-voucher-code");
+        const vStatus = document.getElementById("customer-voucher-status");
+        if (vInput) vInput.value = "";
+        if (vStatus) vStatus.textContent = "";
+        renderCustomerProducts();
+        renderCustomerCart();
+
+        // Alihkan tampilan ke NEW PAGE: Order Tracking Screen!
+        customerState.currentOrderId = orderResult.id;
+        customerState.lastKnownStatus = orderResult.status || "PENDING";
+        showOrderStatusPage(orderResult);
+
+        // Mulai polling status pesanan setiap 2 detik
+        startOrderStatusPolling(orderResult.id);
+        showToast("Pesanan dibuat. Silakan ke meja kasir untuk membayar.");
+      } catch (err) {
+        showToast("Gagal memesan: " + err.message, true);
+      } finally {
+        setTimeout(() => {
+          isSubmittingCustomerOrder = false;
+        }, 1500);
+      }
+    }
+
+    function showOrderStatusPage(order) {
+      document.getElementById("customer-menu-view")?.classList.add("hidden");
+      const statusView = document.getElementById("customer-order-status-view");
+      if (statusView) statusView.classList.remove("hidden");
+
+      // Isi metadata pesanan
+      document.getElementById("track-queue-number").textContent = order.queueNumber || "No 0-1";
+      document.getElementById("track-order-code").textContent = order.code;
+      document.getElementById("track-customer-name").textContent = order.customerName;
+      document.getElementById("track-table-number").textContent = `Meja ${order.tableNumber || '-'}`;
+      document.getElementById("track-order-time").textContent = order.formattedTime || new Date().toLocaleTimeString("id-ID");
+      document.getElementById("track-total-bill").textContent = `Rp ${order.total.toLocaleString("id-ID")}`;
+
+      // Rincian item
+      const itemsContainer = document.getElementById("track-items-container");
+      if (itemsContainer && order.items) {
+        itemsContainer.innerHTML = order.items.map(i => `
+          <div class="flex justify-between py-0.5">
+            <span>${i.name} (${i.quantity}x ${i.unit || 'porsi'})</span>
+            <span class="font-bold">Rp ${i.subtotal.toLocaleString("id-ID")}</span>
+          </div>
+        `).join("");
+      }
+
+      // Update elemen visual stepper & banner sesuai status
+      updateOrderStatusUI(order.status || "PENDING", order);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function returnToMenuView() {
+      // Hentikan polling jika user ingin kembali belanja
+      if (customerState.pollTimer) {
+        clearInterval(customerState.pollTimer);
+        customerState.pollTimer = null;
+      }
+      document.getElementById("customer-order-status-view")?.classList.add("hidden");
+      document.getElementById("customer-menu-view")?.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateOrderStatusUI(status, order) {
+      const progressBar = document.getElementById("step-progress-bar");
+      const circle2 = document.getElementById("step-circle-2");
+      const label2 = document.getElementById("step-label-2");
+      const circle3 = document.getElementById("step-circle-3");
+      const label3 = document.getElementById("step-label-3");
+      const circle4 = document.getElementById("step-circle-4");
+      const label4 = document.getElementById("step-label-4");
+
+      const banner = document.getElementById("status-card-banner");
+      const icon = document.getElementById("status-card-icon");
+      const title = document.getElementById("status-card-title");
+      const desc = document.getElementById("status-card-desc");
+
+      if (status === "PENDING") {
+        // TAHAP 1: Menunggu Pembayaran Tunai di Kasir
+        if (progressBar) progressBar.style.width = "25%";
+        circle2.className = "w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm shadow animate-pulse";
+        circle2.textContent = "2";
+        label2.className = "text-[11px] font-bold mt-2 text-amber-700";
+
+        circle3.className = "w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm shadow";
+        label3.className = "text-[11px] font-semibold mt-2 text-gray-400";
+
+        circle4.className = "w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm shadow";
+        label4.className = "text-[11px] font-semibold mt-2 text-gray-400";
+
+        banner.className = "text-center p-6 rounded-xl border-2 border-amber-400 bg-amber-50";
+        icon.textContent = "⏳";
+        icon.className = "text-5xl mb-2 animate-bounce";
+        title.className = "font-serif-pos text-2xl md:text-3xl font-extrabold text-amber-900 mb-1";
+        title.textContent = "Menunggu Pembayaran di Meja Kasir";
+        desc.className = "text-xs md:text-sm text-amber-800 leading-relaxed max-w-lg mx-auto";
+        desc.innerHTML = `Silakan hampiri meja kasir dan sebutkan <strong>Nomor Antrean Anda</strong> di bawah ini untuk membayar tunai <strong>(Rp ${order.total.toLocaleString("id-ID")})</strong>.`;
+
+      } else if (status === "PROCESSING") {
+        // TAHAP 2: Pembayaran Lunas, Makanan Sedang Dimasak di Dapur
+        if (progressBar) progressBar.style.width = "66%";
+        circle2.className = "w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow";
+        circle2.textContent = "✓";
+        label2.className = "text-[11px] font-bold mt-2 text-black";
+
+        circle3.className = "w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow";
+        circle3.textContent = "3";
+        label3.className = "text-[11px] font-bold mt-2 text-blue-700";
+
+        circle4.className = "w-10 h-10 rounded-full bg-gray-200 text-gray-500 flex items-center justify-center font-bold text-sm shadow";
+        label4.className = "text-[11px] font-semibold mt-2 text-gray-400";
+
+        banner.className = "text-center p-6 rounded-xl border-2 border-blue-400 bg-blue-50";
+        icon.textContent = "SEDANG DIMASAK";
+        icon.className = "text-xs font-mono font-bold tracking-widest text-blue-700 uppercase mb-2";
+        title.className = "font-serif-pos text-2xl md:text-3xl font-extrabold text-blue-900 mb-1";
+        title.textContent = "Pembayaran Diterima! Sedang Dimasak";
+        desc.className = "text-xs md:text-sm text-blue-800 leading-relaxed max-w-lg mx-auto";
+        desc.innerHTML = `Terima kasih! Pembayaran tunai telah dikonfirmasi oleh kasir. Silakan duduk santai di <strong>Meja ${order.tableNumber || '-'}</strong>, pesanan sedang disiapkan di dapur.`;
+
+      } else if (status === "READY" || status === "PAID") {
+        // TAHAP 3: Makanan Selesai Dibuat & Siap Diambil / Diantar!
+        if (progressBar) progressBar.style.width = "100%";
+        circle2.className = "w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow";
+        circle2.textContent = "✓";
+        label2.className = "text-[11px] font-bold mt-2 text-black";
+
+        circle3.className = "w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow";
+        circle3.textContent = "✓";
+        label3.className = "text-[11px] font-bold mt-2 text-black";
+
+        circle4.className = "w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shadow";
+        circle4.textContent = "4";
+        label4.className = "text-[11px] font-bold mt-2 text-emerald-700";
+
+        banner.className = "text-center p-6 rounded-xl border-2 border-emerald-500 bg-emerald-50 shadow-inner";
+        icon.textContent = "PESANAN SELESAI";
+        icon.className = "text-xs font-mono font-bold tracking-widest text-emerald-800 uppercase mb-2";
+        title.className = "font-serif-pos text-2xl md:text-3xl font-extrabold text-emerald-950 mb-1";
+        title.textContent = "Makanan Anda Sudah Siap!";
+        desc.className = "text-xs md:text-sm text-emerald-800 leading-relaxed max-w-lg mx-auto font-medium";
+        desc.innerHTML = `Nomor Antrean <strong>${order.queueNumber}</strong> telah selesai dimasak! Silakan ambil pesanan Anda di meja pengambilan / kasir, atau tunggu staf membawakan ke meja Anda.`;
+      }
+    }
+
+    function startOrderStatusPolling(orderId) {
+      if (customerState.pollTimer) clearInterval(customerState.pollTimer);
+
+      customerState.pollTimer = setInterval(async () => {
+        try {
+          const order = await api.getOrderStatus(orderId);
+          if (!order) return;
+
+          // Cek apakah ada perubahan status
+          if (order.status !== customerState.lastKnownStatus) {
+            const prev = customerState.lastKnownStatus;
+            customerState.lastKnownStatus = order.status;
+
+            // Update UI New Page
+            updateOrderStatusUI(order.status, order);
+
+            if (order.status === "PROCESSING" && prev === "PENDING") {
+              showToast("Pembayaran dikonfirmasi kasir. Pesanan sedang dimasak.", false);
+              playReadyChime();
+            } else if (order.status === "READY") {
+              showToast("Makanan Anda telah siap diambil", false);
+              triggerBrowserNotification(
+                "Pesanan Anda Telah Siap",
+                `Nomor antrean ${order.queueNumber} sudah selesai dimasak. Silakan ambil pesanan Anda!`
+              );
+            }
+          }
+        } catch {
+          // Abaikan kesalahan koneksi berkala
+        }
+      }, 2000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCustomerProducts();
+      let debounce;
+      document.getElementById("customer-search")?.addEventListener("input", () => {
+        clearTimeout(debounce);
+        debounce = setTimeout(loadCustomerProducts, 250);
+      });
+
+      // Update status izin notifikasi di tombol header
+      if ("Notification" in window) {
+        const label = document.getElementById("notif-btn-label");
+        if (Notification.permission === "granted" && label) {
+          label.textContent = "Notifikasi Aktif";
+        }
+      }
+    });
+  </script>
+</body>
+</html>

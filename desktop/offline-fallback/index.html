@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfigurasi Server Kasir — GESERIN POS Desktop</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #8ce067;
+      --primary-text: #052e16;
+      --danger: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 540px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(140, 224, 103, 0.15);
+      color: var(--primary);
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: #1e293b;
+    }
+    .preset-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .preset-url {
+      color: var(--text-muted);
+      font-family: monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input[type="url"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="url"]:focus {
+      border-color: var(--primary);
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.2s;
+    }
+    .btn:hover {
+      opacity: 0.9;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .status-msg {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .status-success {
+      background: rgba(140, 224, 103, 0.15);
+      border: 1px solid rgba(140, 224, 103, 0.4);
+      color: var(--primary);
+    }
+    .shortcuts {
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    kbd {
+      background: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">GESERIN Desktop Kasir v1.0</span>
+    <h1>Sambungkan ke Server Kasir</h1>
+    <p>Pilih server tujuan atau masukkan URL alamat server kasir toko Anda untuk memulai.</p>
+
+    <div class="presets">
+      <button type="button" class="preset-btn" onclick="applyPreset('https://kasir.abilex.my.id')">
+        <span class="preset-title">Cloud Online (HTTPS)</span>
+        <span class="preset-url">https://kasir.abilex.my.id</span>
+      </button>
+      <button type="button" class="preset-btn" onclick="applyPreset('http://localhost:3000/kasir')">
+        <span class="preset-title">Local Server (Port 3000)</span>
+        <span class="preset-url">http://localhost:3000/kasir</span>
+      </button>
+      <button type="button" class="preset-btn" onclick="applyPreset('http://192.168.1.101:3000/kasir')">
+        <span class="preset-title">Wi-Fi LAN Server</span>
+        <span class="preset-url">http://192.168.1.101:3000/kasir</span>
+      </button>
+      <button type="button" class="preset-btn" onclick="applyPreset('http://localhost:1234/kasir')">
+        <span class="preset-title">Native Express (Port 1234)</span>
+        <span class="preset-url">http://localhost:1234/kasir</span>
+      </button>
+    </div>
+
+    <form id="url-form" onsubmit="handleConnect(event)">
+      <div class="form-group">
+        <label for="server-url">Alamat Server Kasir</label>
+        <input type="url" id="server-url" required placeholder="https://kasir.abilex.my.id" autocomplete="off" />
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="connect-btn" class="btn btn-primary">Hubungkan & Masuk Kasir</button>
+        <button type="button" class="btn btn-secondary" onclick="checkConnection()">Tes Koneksi</button>
+      </div>
+
+      <div id="status-box" class="status-msg"></div>
+    </form>
+
+    <div class="shortcuts">
+      <span><kbd>F11</kbd> Fullscreen Kiosk Mode</span>
+      <span><kbd>F5</kbd> / <kbd>Ctrl+R</kbd> Refresh</span>
+      <span><kbd>F2</kbd> Ganti Server</span>
+    </div>
+  </div>
+
+  <script>
+    const statusBox = document.getElementById('status-box');
+    const urlInput = document.getElementById('server-url');
+
+    function showStatus(text, type) {
+      statusBox.style.display = 'block';
+      statusBox.className = 'status-msg ' + (type === 'error' ? 'status-error' : 'status-success');
+      statusBox.textContent = text;
+    }
+
+    function applyPreset(url) {
+      urlInput.value = url;
+      checkConnection();
+    }
+
+    async function checkConnection() {
+      const url = urlInput.value.trim();
+      if (!url) return;
+      showStatus('Menguji koneksi ke ' + url + '...', 'success');
+      try {
+        if (window.desktopAPI?.testConnection) {
+          const ok = await window.desktopAPI.testConnection(url);
+          if (ok) {
+            showStatus('Koneksi berhasil! Server aktif.', 'success');
+          } else {
+            showStatus('Gagal terhubung. Pastikan server kasir sudah menyala.', 'error');
+          }
+        } else {
+          showStatus('Siap menghubungkan ke ' + url, 'success');
+        }
+      } catch (err) {
+        showStatus('Gagal terhubung: ' + err.message, 'error');
+      }
+    }
+
+    async function handleConnect(e) {
+      e.preventDefault();
+      const url = urlInput.value.trim();
+      if (!url) return;
+      showStatus('Menyambungkan...', 'success');
+      if (window.desktopAPI?.setServerUrl) {
+        await window.desktopAPI.setServerUrl(url);
+      } else {
+        window.location.href = url;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (window.desktopAPI?.getServerUrl) {
+        const savedUrl = await window.desktopAPI.getServerUrl();
+        if (savedUrl) {
+          urlInput.value = savedUrl;
+        } else {
+          urlInput.value = 'https://kasir.abilex.my.id';
+        }
+      } else {
+        urlInput.value = 'https://kasir.abilex.my.id';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=GESERIN POS Kasir
+Comment=Aplikasi Desktop Mesin Kasir & POS
+Exec=electron43 /mnt/ssd/Projects/b/desktop
+Icon=accessories-calculator
+Terminal=false
+Type=Application
+Categories=Office;Finance;PointOfSale;
+StartupNotify=true

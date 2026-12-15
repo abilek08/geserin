@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kasir (POS) - Python</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-container">
+            <h1>POS Kasir (Python)</h1>
+            <nav>
+                <button class="nav-btn active" onclick="switchTab('kasir')">Kasir / POS</button>
+                <button class="nav-btn" onclick="switchTab('produk')">Manajemen Produk</button>
+                <button class="nav-btn" onclick="switchTab('riwayat')">Riwayat Transaksi</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- TAB KASIR -->
+        <section id="tab-kasir" class="tab-content active">
+            <h2>Halaman Transaksi Kasir</h2>
+            <div class="pos-grid">
+                <!-- Sisi Kiri: Pilihan Produk -->
+                <div class="panel">
+                    <h3>Pilih Produk</h3>
+                    <div id="pos-product-list" class="product-cards">
+                        <!-- Dimuat via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Sisi Kanan: Keranjang & Pembayaran -->
+                <div class="panel cart-panel">
+                    <h3>Keranjang Belanja</h3>
+                    <table class="data-table" id="cart-table">
+                        <thead>
+                            <tr>
+                                <th>Produk</th>
+                                <th>Harga</th>
+                                <th>Qty</th>
+                                <th>Subtotal</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cart-items">
+                            <tr><td colspan="5" class="text-center">Keranjang masih kosong</td></tr>
+                        </tbody>
+                    </table>
+
+                    <div class="checkout-summary">
+                        <div class="summary-row total-row">
+                            <span>Total Tagihan:</span>
+                            <strong id="cart-total">Rp 0</strong>
+                        </div>
+                        <div class="summary-row">
+                            <label for="paid-amount">Uang Diterima:</label>
+                            <input type="number" id="paid-amount" placeholder="Contoh: 50000" min="0">
+                        </div>
+                        <div class="summary-row">
+                            <span>Kembalian:</span>
+                            <span id="cart-change" class="change-amount">Rp 0</span>
+                        </div>
+                        <button id="btn-checkout" class="btn btn-primary btn-block" onclick="processCheckout()">Proses Checkout</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB PRODUK (CRUD) -->
+        <section id="tab-produk" class="tab-content">
+            <div class="header-action">
+                <h2>Manajemen Data Produk</h2>
+                <button class="btn btn-primary" onclick="showAddProductModal()">+ Tambah Produk</button>
+            </div>
+
+            <div class="panel">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Produk</th>
+                            <th>Kategori</th>
+                            <th>Harga (Rp)</th>
+                            <th>Stok</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="product-table-body">
+                        <!-- Dimuat via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel category-section">
+                <h3>Tambah Kategori Baru</h3>
+                <form id="add-category-form" onsubmit="handleAddCategory(event)" class="form-inline">
+                    <input type="text" id="cat-name-input" placeholder="Nama Kategori (misal: Minuman)" required>
+                    <button type="submit" class="btn btn-secondary">Simpan Kategori</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB RIWAYAT TRANSAKSI -->
+        <section id="tab-riwayat" class="tab-content">
+            <h2>Riwayat Transaksi</h2>
+            <div class="panel">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Kode Transaksi</th>
+                            <th>Waktu</th>
+                            <th>Total</th>
+                            <th>Bayar</th>
+                            <th>Kembali</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tx-table-body">
+                        <!-- Dimuat via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL STRUK TRANSAKSI -->
+    <div id="receipt-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('receipt-modal')">&times;</span>
+            <div id="receipt-paper" class="receipt-paper">
+                <!-- Render struk -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="window.print()">Cetak</button>
+                <button class="btn btn-primary" onclick="closeModal('receipt-modal')">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM PRODUK -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('product-modal')">&times;</span>
+            <h3 id="modal-product-title">Tambah Produk</h3>
+            <form id="product-form" onsubmit="handleProductSubmit(event)">
+                <input type="hidden" id="prod-id">
+                <div class="form-group">
+                    <label for="prod-name">Nama Produk:</label>
+                    <input type="text" id="prod-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-category">Kategori:</label>
+                    <select id="prod-category">
+                        <option value="">-- Tanpa Kategori --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prod-price">Harga (Rp):</label>
+                    <input type="number" id="prod-price" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="prod-stock">Stok:</label>
+                    <input type="number" id="prod-stock" min="0" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('product-modal')">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

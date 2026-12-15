@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.font-serif-pos {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-mono-receipt {
+  font-family: 'Space Mono', 'Courier New', monospace;
+}
+
+/* Custom thermal receipt styles matching Page 5 of kasir UI.pdf */
+.receipt-paper {
+  background-color: #ffffff;
+  color: #000000;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receipt-modal-container,
+  #receipt-modal-container * {
+    visibility: visible;
+  }
+  #receipt-modal-container {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+  }
+  .receipt-paper {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Smooth chart curves matching Page 3 of kasir UI.pdf */
+.chart-line-income {
+  stroke: #e61c1c;
+  stroke-width: 3.5px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-line-cost {
+  stroke: #0078d7;
+  stroke-width: 2.5px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
